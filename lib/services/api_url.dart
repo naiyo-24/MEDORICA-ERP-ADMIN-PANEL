@@ -8,6 +8,10 @@ class ApiUrl {
   //static const String baseUrl = 'http://localhost:2000';
   static const String baseUrl = 'http://192.168.1.37:8000';
 
+  // Admin Auth
+  static const String adminBase = '/admin';
+  static const String adminLogin = '$adminBase/login';
+
   // About Us
   static const String aboutUsBase = '/about-us';
   static const String aboutUsPost = '$aboutUsBase/post';

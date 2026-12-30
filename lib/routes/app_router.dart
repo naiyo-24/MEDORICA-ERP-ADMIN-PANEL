@@ -1,4 +1,8 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../providers/auth_provider.dart';
 
 import '../screens/attendance/asm_attendance_screen.dart';
 import '../screens/attendance/mr_attendance_screen.dart';
@@ -62,9 +66,35 @@ class AppRoutePaths {
   static const String team = '/team';
 }
 
-final GoRouter appRouter = GoRouter(
-  initialLocation: AppRoutePaths.splash,
-  routes: <RouteBase>[
+class _RouterRefreshNotifier extends ChangeNotifier {
+  void refresh() => notifyListeners();
+}
+
+final appRouterProvider = Provider<GoRouter>((ref) {
+  final refreshNotifier = _RouterRefreshNotifier();
+  ref.listen(authNotifierProvider, (_, _) {
+    refreshNotifier.refresh();
+  });
+  ref.onDispose(refreshNotifier.dispose);
+
+  return GoRouter(
+    initialLocation: AppRoutePaths.splash,
+    refreshListenable: refreshNotifier,
+    redirect: (context, state) {
+      final isAuthenticated = ref.read(authNotifierProvider).isAuthenticated;
+      final location = state.matchedLocation;
+      final isPublicRoute =
+          location == AppRoutePaths.splash || location == AppRoutePaths.login;
+
+      if (!isAuthenticated && !isPublicRoute) {
+        return AppRoutePaths.login;
+      }
+      if (isAuthenticated && location == AppRoutePaths.login) {
+        return AppRoutePaths.dashboard;
+      }
+      return null;
+    },
+    routes: <RouteBase>[
     GoRoute(
       path: AppRoutePaths.splash,
       name: 'splash',
@@ -212,4 +242,5 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state) => const TeamScreen(),
     ),
   ],
-);
+  );
+});

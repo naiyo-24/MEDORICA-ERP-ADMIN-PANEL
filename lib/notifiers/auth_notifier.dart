@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/user.dart';
+import '../services/auth/admin_auth_service.dart';
 
 class AuthState {
   const AuthState({this.user, this.isLoading = false, this.errorMessage});
@@ -9,7 +10,7 @@ class AuthState {
   final bool isLoading;
   final String? errorMessage;
 
-  bool get isAuthenticated => user != null;
+  bool get isAuthenticated => user != null && user!.isActive;
 
   AuthState copyWith({
     User? user,
@@ -26,6 +27,8 @@ class AuthState {
 }
 
 class AuthNotifier extends Notifier<AuthState> {
+  final AdminAuthService _authService = AdminAuthService();
+
   @override
   AuthState build() {
     return const AuthState();
@@ -34,40 +37,29 @@ class AuthNotifier extends Notifier<AuthState> {
   Future<bool> login({required String email, required String password}) async {
     state = state.copyWith(isLoading: true, clearError: true);
 
-    await Future<void>.delayed(const Duration(milliseconds: 900));
-
-    if (!_isValidEmail(email)) {
+    try {
+      final user = await _authService.login(
+        email: email.trim(),
+        password: password,
+      );
+      state = state.copyWith(user: user, isLoading: false, clearError: true);
+      return true;
+    } on AdminAuthException catch (e) {
       state = state.copyWith(
         isLoading: false,
-        errorMessage: 'Please enter a valid email address.',
+        errorMessage: e.message,
+      );
+      return false;
+    } catch (_) {
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage: 'Login failed. Please try again.',
       );
       return false;
     }
-
-    if (password.length < 6) {
-      state = state.copyWith(
-        isLoading: false,
-        errorMessage: 'Password must be at least 6 characters.',
-      );
-      return false;
-    }
-
-    final user = User(
-      id: 'ADM-001',
-      name: 'Medorica Admin',
-      email: email,
-      role: 'Administrator',
-    );
-
-    state = state.copyWith(user: user, isLoading: false, clearError: true);
-    return true;
   }
 
   void logout() {
     state = const AuthState();
-  }
-
-  bool _isValidEmail(String value) {
-    return RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(value);
   }
 }
