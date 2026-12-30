@@ -590,6 +590,18 @@ class _OnboardEditMRCardState extends State<OnboardEditMRCard> {
                           controller: _joiningDateController,
                           label: 'Joining Date (YYYY-MM-DD)',
                           icon: Iconsax.calendar,
+                          readOnly: true,
+                          onTap: _pickJoiningDate,
+                          suffixIcon: _joiningDateController.text.isNotEmpty
+                              ? IconButton(
+                                  icon: const Icon(Iconsax.close_circle, size: 16),
+                                  onPressed: () {
+                                    setState(() {
+                                      _joiningDateController.clear();
+                                    });
+                                  },
+                                )
+                              : const Icon(Iconsax.calendar_1, size: 16),
                         ),
                         _buildTextField(
                           controller: _targetController,
@@ -747,12 +759,35 @@ class _OnboardEditMRCardState extends State<OnboardEditMRCard> {
     );
   }
 
+  Future<void> _pickJoiningDate() async {
+    final now = DateTime.now();
+    final parsed = DateTime.tryParse(_joiningDateController.text.trim());
+    final initialDate = parsed ?? now;
+
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initialDate,
+      firstDate: DateTime(2000),
+      lastDate: DateTime(now.year + 5),
+    );
+
+    if (picked != null && mounted) {
+      setState(() {
+        _joiningDateController.text =
+            '${picked.year}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}';
+      });
+    }
+  }
+
   Widget _buildTextField({
     required TextEditingController controller,
     required String label,
     required IconData icon,
     TextInputType keyboardType = TextInputType.text,
     String? Function(String?)? validator,
+    bool readOnly = false,
+    VoidCallback? onTap,
+    Widget? suffixIcon,
   }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.md),
@@ -760,9 +795,12 @@ class _OnboardEditMRCardState extends State<OnboardEditMRCard> {
         controller: controller,
         keyboardType: keyboardType,
         validator: validator,
+        readOnly: readOnly,
+        onTap: onTap,
         decoration: InputDecoration(
           labelText: label,
           prefixIcon: Icon(icon, size: 16),
+          suffixIcon: suffixIcon,
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(AppRadius.md),
           ),
