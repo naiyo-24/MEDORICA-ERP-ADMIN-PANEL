@@ -291,7 +291,9 @@ class ApiClient {
 
   ApiClient() {
     _dio = Dio(BaseOptions(
-      baseUrl: 'https://api.medorica.com/v1',
+      //baseUrl: 'https://api.medorica.com/v1',
+      //baseUrl: 'http://portainer.naiyo24.com:2000/',
+      baseUrl: 'http://localhost:2000',
       connectTimeout: const Duration(seconds: 30),
       receiveTimeout: const Duration(seconds: 30),
       headers: {
