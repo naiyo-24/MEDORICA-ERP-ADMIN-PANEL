@@ -78,7 +78,7 @@ class MRMonthlyTargetNotifier extends Notifier<MRMonthlyTargetState> {
     final mrList = ref.read(mrListProvider);
     MR? selectedMR;
     for (final mr in mrList) {
-      if (mr.id == state.selectedMRId) {
+      if (mr.mrId == state.selectedMRId) {
         selectedMR = mr;
         break;
       }

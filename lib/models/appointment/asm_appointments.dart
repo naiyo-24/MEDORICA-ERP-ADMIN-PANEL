@@ -6,8 +6,8 @@ class ASMAppointment {
     required this.dateTime,
     required this.asmId,
     this.place,
-    this.doctor_id,
-    this.visual_ads,
+    this.doctorId,
+    this.visualAds,
     required this.status,
     this.asmName = '',
     this.doctorName = '',
@@ -23,8 +23,8 @@ class ASMAppointment {
   final DateTime dateTime;
   final String asmId;
   final String? place;
-  final String? doctor_id;
-  final List<dynamic>? visual_ads;
+  final String? doctorId;
+  final List<dynamic>? visualAds;
   final ASMAppointmentStatus status;
   final String asmName;
   final String doctorName;
@@ -40,8 +40,8 @@ class ASMAppointment {
     DateTime? dateTime,
     String? asmId,
     String? place,
-    String? doctor_id,
-    List<dynamic>? visual_ads,
+    String? doctorId,
+    List<dynamic>? visualAds,
     String? asmName,
     String? doctorName,
     String? chamberName,
@@ -57,8 +57,8 @@ class ASMAppointment {
       dateTime: dateTime ?? this.dateTime,
       asmId: asmId ?? this.asmId,
       place: place ?? this.place,
-      doctor_id: doctor_id ?? this.doctor_id,
-      visual_ads: visual_ads ?? this.visual_ads,
+      doctorId: doctorId ?? this.doctorId,
+      visualAds: visualAds ?? this.visualAds,
       asmName: asmName ?? this.asmName,
       doctorName: doctorName ?? this.doctorName,
       chamberName: chamberName ?? this.chamberName,

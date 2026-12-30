@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart' show kDebugMode;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:iconsax/iconsax.dart';
 
 import '../../../models/appointment/asm_appointments.dart';
@@ -118,7 +118,7 @@ class ASMAppointmentCard extends ConsumerWidget {
           }
         }
         if (kDebugMode) {
-          print('DEBUG: appointment.doctor_id: ${appointment.doctor_id}');
+          print('DEBUG: appointment.doctorId: ${appointment.doctorId}');
         }
 
         final debugVisualAdsList = ref.watch(visualAdsListProvider);
@@ -131,13 +131,13 @@ class ASMAppointmentCard extends ConsumerWidget {
           }
         }
         if (kDebugMode) {
-          print('DEBUG: appointment.visual_ads: ${appointment.visual_ads}');
+          print('DEBUG: appointment.visualAds: ${appointment.visualAds}');
         }
     final theme = Theme.of(context);
     final statusColor = _statusColor(appointment.status);
     final asm = _getASM(ref, appointment.asmId);
-    final doctor = _getDoctor(ref, appointment.doctor_id ?? '');
-    final visualAdsNames = _getVisualAdsNames(ref, appointment.visual_ads);
+    final doctor = _getDoctor(ref, appointment.doctorId ?? '');
+    final visualAdsNames = _getVisualAdsNames(ref, appointment.visualAds);
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),

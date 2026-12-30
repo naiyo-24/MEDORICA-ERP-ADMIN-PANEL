@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../../models/onboarding/mr.dart';
 import '../../../providers/onboarding/mr_onboarding_provider.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:iconsax/iconsax.dart';
 
 import '../../../models/appointment/mr_appointments.dart';

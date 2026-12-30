@@ -139,7 +139,7 @@ class ASMDoctorNetworkNotifier extends Notifier<ASMDoctorNetworkState> {
     await Future.delayed(const Duration(milliseconds: 800));
 
     final newDoctorList = state.doctorList
-        .where((d) => d.id != doctorId)
+        .where((d) => d.doctorId != doctorId)
         .toList();
     state = state.copyWith(doctorList: newDoctorList, isSaving: false);
   }
