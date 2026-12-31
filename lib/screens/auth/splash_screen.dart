@@ -1,16 +1,19 @@
 import 'dart:async';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import '../../providers/auth_provider.dart';
+import '../../routes/app_router.dart';
 import '../../theme/app_theme.dart';
 
-class SplashScreen extends StatefulWidget {
+class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
   @override
-  State<SplashScreen> createState() => _SplashScreenState();
+  ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen>
+class _SplashScreenState extends ConsumerState<SplashScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   late final Animation<double> _scale;
@@ -34,9 +37,13 @@ class _SplashScreenState extends State<SplashScreen>
 
     _controller.forward();
 
-    // stay for 2.5 seconds then go to login
+    // stay for 2.5 seconds then go to dashboard if authenticated, else login
     Timer(const Duration(milliseconds: 2500), () {
-      if (mounted) context.go('/login');
+      if (!mounted) return;
+      final isAuthenticated = ref.read(authNotifierProvider).isAuthenticated;
+      context.go(
+        isAuthenticated ? AppRoutePaths.dashboard : AppRoutePaths.login,
+      );
     });
   }
 
