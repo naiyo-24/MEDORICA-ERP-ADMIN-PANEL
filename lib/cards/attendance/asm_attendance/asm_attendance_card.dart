@@ -58,8 +58,12 @@ class _ASMAttendanceCardState extends ConsumerState<ASMAttendanceCard> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isSaving = ref.watch(asmAttendanceNotifierProvider).isSaving;
-    final attendance = widget.attendance;
+    final notifierState = ref.watch(asmAttendanceNotifierProvider);
+    final isSaving = notifierState.isSaving;
+    final attendance = notifierState.attendanceList.firstWhere(
+      (a) => a.id == widget.attendance.id,
+      orElse: () => widget.attendance,
+    );
     final asmName = getAsmName(ref, attendance);
 
     return Dialog(
@@ -283,7 +287,7 @@ class _ASMAttendanceCardState extends ConsumerState<ASMAttendanceCard> {
                             onPressed: isSaving
                                 ? null
                                 : () async {
-                                    await ref
+                                    final ok = await ref
                                         .read(
                                           asmAttendanceNotifierProvider
                                               .notifier,
@@ -297,12 +301,17 @@ class _ASMAttendanceCardState extends ConsumerState<ASMAttendanceCard> {
                                       ScaffoldMessenger.of(
                                         context,
                                       ).showSnackBar(
-                                        const SnackBar(
-                                          content: Text('Marked as Present'),
-                                          backgroundColor: Colors.green,
+                                        SnackBar(
+                                          content: Text(
+                                            ok
+                                                ? 'Marked as Present'
+                                                : 'Failed to update attendance',
+                                          ),
+                                          backgroundColor:
+                                              ok ? Colors.green : AppColors.error,
                                         ),
                                       );
-                                      widget.onClose();
+                                      if (ok) widget.onClose();
                                     }
                                   },
                             icon: isSaving
@@ -339,7 +348,7 @@ class _ASMAttendanceCardState extends ConsumerState<ASMAttendanceCard> {
                             onPressed: isSaving
                                 ? null
                                 : () async {
-                                    await ref
+                                    final ok = await ref
                                         .read(
                                           asmAttendanceNotifierProvider
                                               .notifier,
@@ -353,12 +362,16 @@ class _ASMAttendanceCardState extends ConsumerState<ASMAttendanceCard> {
                                       ScaffoldMessenger.of(
                                         context,
                                       ).showSnackBar(
-                                        const SnackBar(
-                                          content: Text('Marked as Absent'),
+                                        SnackBar(
+                                          content: Text(
+                                            ok
+                                                ? 'Marked as Absent'
+                                                : 'Failed to update attendance',
+                                          ),
                                           backgroundColor: Colors.red,
                                         ),
                                       );
-                                      widget.onClose();
+                                      if (ok) widget.onClose();
                                     }
                                   },
                             icon: isSaving

@@ -23,7 +23,12 @@ class MRAttendanceCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final isSaving = ref.watch(mrAttendanceNotifierProvider).isSaving;
+    final notifierState = ref.watch(mrAttendanceNotifierProvider);
+    final isSaving = notifierState.isSaving;
+    final attendance = notifierState.attendanceList.firstWhere(
+      (a) => a.id == this.attendance.id,
+      orElse: () => this.attendance,
+    );
 
     // Fetch MR name from provider
     final mrList = ref.watch(mrListProvider);
@@ -338,7 +343,7 @@ class MRAttendanceCard extends ConsumerWidget {
                             onPressed: isSaving
                                 ? null
                                 : () async {
-                                    await ref
+                                    final ok = await ref
                                         .read(
                                           mrAttendanceNotifierProvider.notifier,
                                         )
@@ -351,9 +356,14 @@ class MRAttendanceCard extends ConsumerWidget {
                                       ScaffoldMessenger.of(
                                         context,
                                       ).showSnackBar(
-                                        const SnackBar(
-                                          content: Text('Marked as Present'),
-                                          backgroundColor: Colors.green,
+                                        SnackBar(
+                                          content: Text(
+                                            ok
+                                                ? 'Marked as Present'
+                                                : 'Failed to update attendance',
+                                          ),
+                                          backgroundColor:
+                                              ok ? Colors.green : AppColors.error,
                                         ),
                                       );
                                     }
@@ -397,7 +407,7 @@ class MRAttendanceCard extends ConsumerWidget {
                             onPressed: isSaving
                                 ? null
                                 : () async {
-                                    await ref
+                                    final ok = await ref
                                         .read(
                                           mrAttendanceNotifierProvider.notifier,
                                         )
@@ -410,8 +420,12 @@ class MRAttendanceCard extends ConsumerWidget {
                                       ScaffoldMessenger.of(
                                         context,
                                       ).showSnackBar(
-                                        const SnackBar(
-                                          content: Text('Marked as Absent'),
+                                        SnackBar(
+                                          content: Text(
+                                            ok
+                                                ? 'Marked as Absent'
+                                                : 'Failed to update attendance',
+                                          ),
                                           backgroundColor: AppColors.error,
                                         ),
                                       );

@@ -105,7 +105,7 @@ class MRAttendanceNotifier extends Notifier<MRAttendanceState> {
     state = state.copyWith(selectedMonth: month, selectedYear: year);
   }
 
-  Future<void> markAttendance({
+  Future<bool> markAttendance({
     required String mrId,
     required int attendanceId,
     required bool isPresent,
@@ -117,11 +117,15 @@ class MRAttendanceNotifier extends Notifier<MRAttendanceState> {
         attendanceId: attendanceId,
         status: isPresent ? 'present' : 'absent',
       );
-      final newList = state.attendanceList.map((a) => a.id == updated.id ? updated : a).toList();
+      final normalized = updated.copyWith(isPresent: isPresent);
+      final newList = state.attendanceList
+          .map((a) => a.id == normalized.id ? normalized : a)
+          .toList();
       state = state.copyWith(attendanceList: newList, isSaving: false);
+      return true;
     } catch (e) {
       state = state.copyWith(isSaving: false);
-      // Optionally handle error
+      return false;
     }
   }
 }

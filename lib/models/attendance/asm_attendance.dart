@@ -77,7 +77,10 @@ class ASMAttendance {
       asmId: json['asm_id'] ?? '',
       asmName: json['asm_name'] ?? '',
       date: DateTime.parse(json['date']),
-      isPresent: (json['status'] ?? '').toLowerCase() == 'present',
+      isPresent: (json['status'] ?? json['attendance_status'] ?? '')
+              .toString()
+              .toLowerCase() ==
+          'present',
       checkInTime: json['check_in_time'] != null ? DateTime.tryParse(json['check_in_time']) : null,
       checkInSelfie: null, // To be fetched separately if needed
       checkInSelfieFileName: json['check_in_selfie'],
