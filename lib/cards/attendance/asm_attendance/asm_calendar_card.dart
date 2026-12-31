@@ -1,3 +1,5 @@
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart' as fm;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:table_calendar/table_calendar.dart';
@@ -49,7 +51,9 @@ class _ASMCalendarCardState extends ConsumerState<ASMCalendarCard> {
           ),
         ],
       ),
-      child: TableCalendar(
+      child: fm.Material(
+        type: fm.MaterialType.transparency,
+        child: TableCalendar(
         firstDay: DateTime(2020, 1, 1),
         lastDay: DateTime(2030, 12, 31),
         focusedDay: _focusedDay,
@@ -182,6 +186,7 @@ class _ASMCalendarCardState extends ConsumerState<ASMCalendarCard> {
               ),
             );
           },
+        ),
         ),
       ),
     );

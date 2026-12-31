@@ -1,3 +1,5 @@
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart' as fm;
 import 'package:material_ui/material_ui.dart';
 import 'package:table_calendar/table_calendar.dart';
 import '../../../models/mr_monthly_plan.dart';
@@ -25,7 +27,9 @@ class PlanCalendarCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text('Planned Dates', style: TextStyle(fontWeight: FontWeight.bold)),
-            TableCalendar(
+            fm.Material(
+              type: fm.MaterialType.transparency,
+              child: TableCalendar(
               firstDay: DateTime.now().subtract(const Duration(days: 365)),
               lastDay: DateTime.now().add(const Duration(days: 365)),
               focusedDay: selectedDate ?? DateTime.now(),
@@ -54,6 +58,7 @@ class PlanCalendarCard extends StatelessWidget {
                   }
                   return null;
                 },
+              ),
               ),
             ),
           ],
