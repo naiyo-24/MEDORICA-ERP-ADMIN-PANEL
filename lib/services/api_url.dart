@@ -6,7 +6,7 @@ class ApiUrl {
   // Update this base URL to your deployed backend host.
   //static const String baseUrl = 'https://appbackend.medoricapharma.com';
   //static const String baseUrl = 'http://localhost:2000';
-  static const String baseUrl = 'http://192.168.1.37:8000';
+  static const String baseUrl = 'http://192.168.1.37:8033';
 
   // Admin Auth
   static const String adminBase = '/admin';
