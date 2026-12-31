@@ -75,35 +75,85 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           onItemTap: _onNavTap,
         ),
       ),
-      body: SingleChildScrollView(
-        padding: AppLayout.screenPadding(context),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: AppLayout.maxContentWidth,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                CountCardSection(data: data),
-                const SizedBox(height: AppSpacing.lg),
-                MrGraphCard(regionData: data.mrRegionCounts),
-                const SizedBox(height: AppSpacing.lg),
-                AsmGraphCard(regionData: data.asmRegionCounts),
-                const SizedBox(height: AppSpacing.lg),
-                OrderGraphCard(
-                  selectedYear: state.selectedYear,
-                  availableYears: data.availableYears,
-                  points: state.selectedYearOrders,
-                  onYearChanged: (year) => ref
-                      .read(dashboardNotifierProvider.notifier)
-                      .setOrderYear(year),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                DistributorGraphCard(regionData: data.distributorRegionCounts),
-                const SizedBox(height: AppSpacing.xl),
-                const HomeFooter(),
-              ],
+      body: RefreshIndicator(
+        onRefresh: () =>
+            ref.read(dashboardNotifierProvider.notifier).loadDashboard(),
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: AppLayout.screenPadding(context),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: AppLayout.maxContentWidth,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (state.isLoading) ...[
+                    const LinearProgressIndicator(
+                      color: AppColors.primary,
+                      backgroundColor: AppColors.primaryLight,
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                  ],
+                  if (state.errorMessage != null) ...[
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      decoration: BoxDecoration(
+                        color: AppColors.error.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(AppRadius.md),
+                        border: Border.all(
+                          color: AppColors.error.withValues(alpha: 0.3),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.warning_amber_rounded,
+                            color: AppColors.error,
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          Expanded(
+                            child: Text(
+                              state.errorMessage!,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodyMedium
+                                  ?.copyWith(color: AppColors.error),
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () => ref
+                                .read(dashboardNotifierProvider.notifier)
+                                .loadDashboard(),
+                            child: const Text('Retry'),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                  ],
+                  CountCardSection(data: data),
+                  const SizedBox(height: AppSpacing.lg),
+                  MrGraphCard(regionData: data.mrRegionCounts),
+                  const SizedBox(height: AppSpacing.lg),
+                  AsmGraphCard(regionData: data.asmRegionCounts),
+                  const SizedBox(height: AppSpacing.lg),
+                  OrderGraphCard(
+                    selectedYear: state.selectedYear,
+                    availableYears: data.availableYears,
+                    points: state.selectedYearOrders,
+                    onYearChanged: (year) => ref
+                        .read(dashboardNotifierProvider.notifier)
+                        .setOrderYear(year),
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  DistributorGraphCard(regionData: data.distributorRegionCounts),
+                  const SizedBox(height: AppSpacing.xl),
+                  const HomeFooter(),
+                ],
+              ),
             ),
           ),
         ),

@@ -16,6 +16,7 @@ class DistributorGraphCard extends StatelessWidget {
     final maxCount = regionData.isEmpty
         ? 0
         : regionData.map((e) => e.count).reduce((a, b) => a > b ? a : b);
+    final interval = maxCount <= 5 ? 1.0 : (maxCount / 5).ceilToDouble();
 
     return Container(
       width: double.infinity,
@@ -43,17 +44,28 @@ class DistributorGraphCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.md),
           SizedBox(
             height: 280,
-            child: BarChart(
-              BarChartData(
-                alignment: BarChartAlignment.spaceAround,
-                maxY: (maxCount + 6).toDouble(),
-                gridData: FlGridData(
-                  show: true,
-                  drawVerticalLine: false,
-                  horizontalInterval: 4,
-                  getDrawingHorizontalLine: (_) =>
-                      const FlLine(color: AppColors.divider, strokeWidth: 1),
-                ),
+            child: regionData.isEmpty
+                ? Center(
+                    child: Text(
+                      'No regional data available',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: AppColors.quaternary,
+                      ),
+                    ),
+                  )
+                : BarChart(
+                    BarChartData(
+                      alignment: BarChartAlignment.spaceAround,
+                      maxY: maxCount + interval,
+                      gridData: FlGridData(
+                        show: true,
+                        drawVerticalLine: false,
+                        horizontalInterval: interval,
+                        getDrawingHorizontalLine: (_) => const FlLine(
+                          color: AppColors.divider,
+                          strokeWidth: 1,
+                        ),
+                      ),
                 borderData: FlBorderData(show: false),
                 titlesData: FlTitlesData(
                   topTitles: const AxisTitles(

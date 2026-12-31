@@ -22,6 +22,10 @@ class OrderGraphCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final maxOrders = points.isEmpty
+        ? 0
+        : points.map((e) => e.totalOrders).reduce((a, b) => a > b ? a : b);
+    final interval = maxOrders <= 5 ? 1.0 : (maxOrders / 5).ceilToDouble();
 
     return Container(
       width: double.infinity,
@@ -96,9 +100,10 @@ class OrderGraphCard extends StatelessWidget {
                 minX: 1,
                 maxX: 12,
                 minY: 0,
+                maxY: maxOrders + interval,
                 gridData: FlGridData(
                   drawVerticalLine: false,
-                  horizontalInterval: 100,
+                  horizontalInterval: interval,
                   getDrawingHorizontalLine: (_) =>
                       const FlLine(color: AppColors.divider, strokeWidth: 1),
                 ),
