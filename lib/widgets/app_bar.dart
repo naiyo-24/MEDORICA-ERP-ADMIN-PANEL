@@ -170,7 +170,7 @@ class MedoricaAppBar extends StatelessWidget implements PreferredSizeWidget {
                 tooltip: 'Notifications',
                 onPressed:
                     onNotificationTap ??
-                    () => context.go(AppRoutePaths.notifications),
+                    () => context.push('${AppRoutePaths.notifications}?from=bell'),
                 icon: Stack(
                   clipBehavior: Clip.none,
                   children: [

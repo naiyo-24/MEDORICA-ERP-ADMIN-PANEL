@@ -11,7 +11,9 @@ import '../../widgets/app_bar.dart';
 import '../../widgets/side_nav_bar_drawer.dart';
 
 class NotificationScreen extends ConsumerStatefulWidget {
-  const NotificationScreen({super.key});
+  const NotificationScreen({super.key, this.showBackButton = false});
+
+  final bool showBackButton;
 
   @override
   ConsumerState<NotificationScreen> createState() => _NotificationScreenState();
@@ -104,7 +106,8 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
         subtitle: 'Field communication updates for MR and ASM teams',
         showLogo: false,
         showSubtitle: true,
-        showMenuButton: true,
+        showBackButton: widget.showBackButton,
+        showMenuButton: !widget.showBackButton,
         showNotification: false,
 
         onMenuTap: _onMenuTap,

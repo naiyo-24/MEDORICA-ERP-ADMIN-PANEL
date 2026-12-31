@@ -118,7 +118,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     GoRoute(
       path: AppRoutePaths.notifications,
       name: 'notifications',
-      builder: (context, state) => const NotificationScreen(),
+      builder: (context, state) => NotificationScreen(
+        showBackButton: state.uri.queryParameters['from'] == 'bell',
+      ),
     ),
     GoRoute(
       path: AppRoutePaths.visualAds,
