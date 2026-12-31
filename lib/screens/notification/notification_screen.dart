@@ -116,8 +116,12 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
           onItemTap: _onNavTap,
         ),
       ),
-      body: SingleChildScrollView(
-        padding: AppLayout.screenPadding(context),
+      body: RefreshIndicator(
+        onRefresh: () =>
+            ref.read(notificationNotifierProvider.notifier).loadNotifications(),
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: AppLayout.screenPadding(context),
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(
@@ -132,6 +136,44 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                     spacing: AppSpacing.sm,
                     runSpacing: AppSpacing.sm,
                     children: [
+                      InkWell(
+                        borderRadius: BorderRadius.circular(100),
+                        onTap: state.isLoading
+                            ? null
+                            : () => ref
+                                .read(notificationNotifierProvider.notifier)
+                                .loadNotifications(),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.md,
+                            vertical: AppSpacing.sm,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.white,
+                            borderRadius: BorderRadius.circular(100),
+                            border: Border.all(color: AppColors.border),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Iconsax.refresh,
+                                size: 16,
+                                color: AppColors.primary,
+                              ),
+                              const SizedBox(width: AppSpacing.xs),
+                              Text(
+                                'Refresh',
+                                style: Theme.of(context).textTheme.bodySmall
+                                    ?.copyWith(
+                                      color: AppColors.primary,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                       InkWell(
                         borderRadius: BorderRadius.circular(100),
                         onTap: _openCreateNotificationDialog,
@@ -282,6 +324,7 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
             ),
           ),
         ),
+      ),
       ),
     );
   }

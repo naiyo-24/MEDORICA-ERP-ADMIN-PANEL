@@ -1,6 +1,8 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:iconsax/iconsax.dart';
 
+import '../routes/app_router.dart';
 import '../theme/app_theme.dart';
 
 class MedoricaAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -166,7 +168,9 @@ class MedoricaAppBar extends StatelessWidget implements PreferredSizeWidget {
             if (showNotification)
               IconButton(
                 tooltip: 'Notifications',
-                onPressed: onNotificationTap,
+                onPressed:
+                    onNotificationTap ??
+                    () => context.go(AppRoutePaths.notifications),
                 icon: Stack(
                   clipBehavior: Clip.none,
                   children: [
