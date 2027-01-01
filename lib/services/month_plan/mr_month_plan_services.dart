@@ -3,6 +3,15 @@ import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 import '../../services/api_url.dart';
 import '../../models/mr_monthly_plan.dart';
 
+class MRMonthPlanException implements Exception {
+  const MRMonthPlanException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
 class MRMonthPlanService {
   final Dio _dio;
 
@@ -44,17 +53,21 @@ class MRMonthPlanService {
     required List<Activity> activities,
     String status = 'active',
   }) async {
-    await _dio.post(
-      ApiUrl.mrMonthlyPlanPost,
-      data: _buildPayload(
-        asmId: asmId,
-        teamId: teamId,
-        mrId: mrId,
-        planDate: planDate,
-        activities: activities,
-        status: status,
-      ),
-    );
+    try {
+      await _dio.post(
+        ApiUrl.mrMonthlyPlanPost,
+        data: _buildPayload(
+          asmId: asmId,
+          teamId: teamId,
+          mrId: mrId,
+          planDate: planDate,
+          activities: activities,
+          status: status,
+        ),
+      );
+    } on DioException catch (e) {
+      throw MRMonthPlanException(_extractErrorMessage(e));
+    }
   }
 
   Future<void> updatePlan({
@@ -66,21 +79,40 @@ class MRMonthPlanService {
     required List<Activity> activities,
     String status = 'active',
   }) async {
-    await _dio.put(
-      ApiUrl.mrMonthlyPlanUpdateById(planId),
-      data: _buildPayload(
-        asmId: asmId,
-        teamId: teamId,
-        mrId: mrId,
-        planDate: planDate,
-        activities: activities,
-        status: status,
-      ),
-    );
+    try {
+      await _dio.put(
+        ApiUrl.mrMonthlyPlanUpdateById(planId),
+        data: _buildPayload(
+          asmId: asmId,
+          teamId: teamId,
+          mrId: mrId,
+          planDate: planDate,
+          activities: activities,
+          status: status,
+        ),
+      );
+    } on DioException catch (e) {
+      throw MRMonthPlanException(_extractErrorMessage(e));
+    }
   }
 
   Future<void> deletePlan(int planId) async {
-    await _dio.delete(ApiUrl.mrMonthlyPlanDeleteById(planId));
+    try {
+      await _dio.delete(ApiUrl.mrMonthlyPlanDeleteById(planId));
+    } on DioException catch (e) {
+      throw MRMonthPlanException(_extractErrorMessage(e));
+    }
+  }
+
+  String _extractErrorMessage(DioException e) {
+    final data = e.response?.data;
+    if (data is Map && data['detail'] != null) {
+      return data['detail'].toString();
+    }
+    if (data is String && data.isNotEmpty) {
+      return data;
+    }
+    return e.message ?? 'Request failed. Please try again.';
   }
 
   Map<String, dynamic> _buildPayload({

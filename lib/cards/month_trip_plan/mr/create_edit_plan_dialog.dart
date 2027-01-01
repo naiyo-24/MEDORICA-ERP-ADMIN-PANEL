@@ -179,7 +179,7 @@ class _CreateEditPlanDialogState extends State<CreateEditPlanDialog> {
       if (mounted) {
         setState(() {
           _isSaving = false;
-          _error = 'Failed to save plan: $e';
+          _error = e.toString();
         });
       }
     }
