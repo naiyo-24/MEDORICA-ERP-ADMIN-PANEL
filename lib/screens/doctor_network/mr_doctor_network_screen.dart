@@ -6,6 +6,7 @@ import '../../cards/doctor_network/mr/mr_doctor_details_card.dart';
 import '../../cards/doctor_network/mr/mr_doctor_search_filter_card.dart';
 import '../../models/doctor_network/mr_doctor_network.dart';
 import '../../providers/doctor_network/mr_doctor_network_provider.dart';
+import '../../providers/onboarding/mr_onboarding_provider.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_bar.dart';
 import '../../widgets/side_nav_bar_drawer.dart';
@@ -29,6 +30,7 @@ class _MRDoctorNetworkScreenState extends ConsumerState<MRDoctorNetworkScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(mrDoctorNetworkNotifierProvider.notifier).loadAllDoctors();
+      ref.read(mrOnboardingNotifierProvider.notifier).loadMRList();
     });
   }
 
@@ -68,7 +70,17 @@ class _MRDoctorNetworkScreenState extends ConsumerState<MRDoctorNetworkScreen> {
   Widget build(BuildContext context) {
     final doctorList = ref.watch(mrDoctorListProvider);
     final doctorCount = ref.watch(mrDoctorCountProvider);
-    final mrOptions = ref.watch(uniqueMRsProvider);
+    final mrList = ref.watch(mrListProvider);
+    final mrNameById = <String, String>{
+      for (final mr in mrList) mr.mrId: mr.name,
+    };
+    final doctorMrOptions = ref.watch(uniqueMRsProvider);
+    final allMrIds = <String>{
+      ...doctorMrOptions.where((id) => id != 'All MRs'),
+      ...mrList.map((mr) => mr.mrId),
+    }.toList()
+      ..sort((a, b) => (mrNameById[a] ?? a).compareTo(mrNameById[b] ?? b));
+    final mrOptions = ['All MRs', ...allMrIds];
     final departmentOptions = ref.watch(uniqueDepartmentsProvider);
     final notifier = ref.read(mrDoctorNetworkNotifierProvider.notifier);
     final state = ref.watch(mrDoctorNetworkNotifierProvider);
@@ -127,6 +139,7 @@ class _MRDoctorNetworkScreenState extends ConsumerState<MRDoctorNetworkScreen> {
                           notifier.setSelectedDepartment(dept);
                         },
                         mrOptions: mrOptions,
+                        mrNameById: mrNameById,
                         departmentOptions: departmentOptions,
                         selectedMR: state.selectedMR.isEmpty
                             ? 'All MRs'

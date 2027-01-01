@@ -10,6 +10,7 @@ class MRDoctorSearchFilterCard extends StatelessWidget {
     required this.onMRFilterChanged,
     required this.onDepartmentFilterChanged,
     required this.mrOptions,
+    this.mrNameById = const {},
     required this.departmentOptions,
     required this.selectedMR,
     required this.selectedDepartment,
@@ -19,6 +20,7 @@ class MRDoctorSearchFilterCard extends StatelessWidget {
   final ValueChanged<String> onMRFilterChanged;
   final ValueChanged<String> onDepartmentFilterChanged;
   final List<String> mrOptions;
+  final Map<String, String> mrNameById;
   final List<String> departmentOptions;
   final String selectedMR;
   final String selectedDepartment;
@@ -72,7 +74,14 @@ class MRDoctorSearchFilterCard extends StatelessWidget {
                     ),
                   ),
                   items: mrOptions
-                      .map((mr) => DropdownMenuItem(value: mr, child: Text(mr)))
+                      .map(
+                        (mr) => DropdownMenuItem(
+                          value: mr,
+                          child: Text(
+                            mr == 'All MRs' ? 'All MRs' : (mrNameById[mr] ?? mr),
+                          ),
+                        ),
+                      )
                       .toList(),
                   onChanged: (value) {
                     if (value != null) {
