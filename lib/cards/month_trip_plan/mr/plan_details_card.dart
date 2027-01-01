@@ -5,8 +5,15 @@ import '../../../theme/app_theme.dart';
 
 class PlanDetailsCard extends StatelessWidget {
   final MRDayPlanResponse plan;
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
 
-  const PlanDetailsCard({super.key, required this.plan});
+  const PlanDetailsCard({
+    super.key,
+    required this.plan,
+    this.onEdit,
+    this.onDelete,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -41,6 +48,21 @@ class PlanDetailsCard extends StatelessWidget {
                     color: AppColors.quaternary,
                   ),
                 ),
+                if (onEdit != null) ...[
+                  const SizedBox(width: 8),
+                  IconButton(
+                    tooltip: 'Edit Plan',
+                    onPressed: onEdit,
+                    icon: const Icon(Iconsax.edit, color: AppColors.primary),
+                  ),
+                ],
+                if (onDelete != null) ...[
+                  IconButton(
+                    tooltip: 'Delete Plan',
+                    onPressed: onDelete,
+                    icon: const Icon(Iconsax.trash, color: AppColors.error),
+                  ),
+                ],
               ],
             ),
             const SizedBox(height: 16),

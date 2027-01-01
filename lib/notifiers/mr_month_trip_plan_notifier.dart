@@ -14,6 +14,53 @@ class MRMonthTripPlanNotifier extends Notifier<List<MRDayPlanResponse>> {
     state = plans;
   }
 
+  Future<void> createPlan({
+    required String asmId,
+    required int teamId,
+    required String mrId,
+    required DateTime planDate,
+    required List<Activity> activities,
+  }) async {
+    final service = ref.read(mrMonthPlanServiceProvider);
+    await service.createPlan(
+      asmId: asmId,
+      teamId: teamId,
+      mrId: mrId,
+      planDate: planDate,
+      activities: activities,
+    );
+    await fetchPlans(mrId);
+  }
+
+  Future<void> updatePlan({
+    required int planId,
+    required String asmId,
+    required int teamId,
+    required String mrId,
+    required DateTime planDate,
+    required List<Activity> activities,
+  }) async {
+    final service = ref.read(mrMonthPlanServiceProvider);
+    await service.updatePlan(
+      planId: planId,
+      asmId: asmId,
+      teamId: teamId,
+      mrId: mrId,
+      planDate: planDate,
+      activities: activities,
+    );
+    await fetchPlans(mrId);
+  }
+
+  Future<void> deletePlan({
+    required int planId,
+    required String mrId,
+  }) async {
+    final service = ref.read(mrMonthPlanServiceProvider);
+    await service.deletePlan(planId);
+    await fetchPlans(mrId);
+  }
+
   void clear() {
     state = [];
   }

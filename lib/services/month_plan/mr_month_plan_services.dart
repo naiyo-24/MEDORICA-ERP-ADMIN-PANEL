@@ -7,8 +7,15 @@ class MRMonthPlanService {
   final Dio _dio;
 
   MRMonthPlanService()
-      : _dio = Dio(BaseOptions(baseUrl: ApiUrl.baseUrl))
-        ..interceptors.add(PrettyDioLogger());
+      : _dio = Dio(
+          BaseOptions(
+            baseUrl: ApiUrl.baseUrl,
+            headers: const {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+            },
+          ),
+        )..interceptors.add(PrettyDioLogger());
 
   Future<List<MonthlyPlan>> getAllPlans() async {
     final response = await _dio.get(ApiUrl.mrMonthlyPlanGetAll);
@@ -29,7 +36,74 @@ class MRMonthPlanService {
     return MRDayPlanResponse.fromJson(response.data);
   }
 
+  Future<void> createPlan({
+    required String asmId,
+    required int teamId,
+    required String mrId,
+    required DateTime planDate,
+    required List<Activity> activities,
+    String status = 'active',
+  }) async {
+    await _dio.post(
+      ApiUrl.mrMonthlyPlanPost,
+      data: _buildPayload(
+        asmId: asmId,
+        teamId: teamId,
+        mrId: mrId,
+        planDate: planDate,
+        activities: activities,
+        status: status,
+      ),
+    );
+  }
+
+  Future<void> updatePlan({
+    required int planId,
+    required String asmId,
+    required int teamId,
+    required String mrId,
+    required DateTime planDate,
+    required List<Activity> activities,
+    String status = 'active',
+  }) async {
+    await _dio.put(
+      ApiUrl.mrMonthlyPlanUpdateById(planId),
+      data: _buildPayload(
+        asmId: asmId,
+        teamId: teamId,
+        mrId: mrId,
+        planDate: planDate,
+        activities: activities,
+        status: status,
+      ),
+    );
+  }
+
   Future<void> deletePlan(int planId) async {
     await _dio.delete(ApiUrl.mrMonthlyPlanDeleteById(planId));
+  }
+
+  Map<String, dynamic> _buildPayload({
+    required String asmId,
+    required int teamId,
+    required String mrId,
+    required DateTime planDate,
+    required List<Activity> activities,
+    required String status,
+  }) {
+    final formattedDate =
+        '${planDate.year}-${planDate.month.toString().padLeft(2, '0')}-${planDate.day.toString().padLeft(2, '0')}';
+    return {
+      'asm_id': asmId,
+      'team_id': teamId,
+      'plan_date': formattedDate,
+      'status': status,
+      'member_day_plans': [
+        {
+          'mr_id': mrId,
+          'activities': activities.map((a) => a.toJson()).toList(),
+        },
+      ],
+    };
   }
 }

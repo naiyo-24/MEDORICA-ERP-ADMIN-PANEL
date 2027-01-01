@@ -27,6 +27,11 @@ class PlanCalendarCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text('Planned Dates', style: TextStyle(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 4),
+            const Text(
+              'Click any date to view, add, or edit a trip plan',
+              style: TextStyle(fontSize: 12, color: Colors.grey),
+            ),
             fm.Material(
               type: fm.MaterialType.transparency,
               child: TableCalendar(
@@ -36,9 +41,7 @@ class PlanCalendarCard extends StatelessWidget {
               selectedDayPredicate: (day) => selectedDate != null && isSameDay(day, selectedDate),
               calendarFormat: CalendarFormat.month,
               onDaySelected: (selected, _) {
-                if (plannedDates.any((d) => isSameDay(d, selected))) {
-                  onDateSelected(selected);
-                }
+                onDateSelected(selected);
               },
               calendarBuilders: CalendarBuilders(
                 markerBuilder: (context, date, events) {

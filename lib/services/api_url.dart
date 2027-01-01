@@ -95,10 +95,12 @@ class ApiUrl {
 
   // MR Monthly Plan
   static const String mrMonthlyPlanBase = '/monthly-plan';
+  static const String mrMonthlyPlanPost = '$mrMonthlyPlanBase/post';
   static const String mrMonthlyPlanGetAll = '$mrMonthlyPlanBase/get-all';
   static String mrMonthlyPlanGetById(int planId) => '$mrMonthlyPlanBase/get-by/$planId';
   static String mrMonthlyPlanGetByMr(String mrId) => '$mrMonthlyPlanBase/get-by-mr/$mrId';
   static String mrMonthlyPlanGetByMrAndDate(String mrId, String planDate) => '$mrMonthlyPlanBase/get-by-mr/$mrId/date/$planDate';
+  static String mrMonthlyPlanUpdateById(int planId) => '$mrMonthlyPlanBase/update/$planId';
   static String mrMonthlyPlanDeleteById(int planId) => '$mrMonthlyPlanBase/delete/$planId';
   
   // MR Salary Slip
