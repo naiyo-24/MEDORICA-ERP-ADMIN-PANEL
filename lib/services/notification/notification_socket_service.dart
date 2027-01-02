@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
 import '../../models/notification.dart';
@@ -35,6 +36,9 @@ class NotificationSocketService {
 
     try {
       final uri = Uri.parse(ApiUrl.notificationWs(audience: audience));
+      if (kDebugMode) {
+        print('[NotificationWS] Connecting to $uri');
+      }
       final channel = WebSocketChannel.connect(uri);
       _channel = channel;
       _isConnected = true;
@@ -42,19 +46,31 @@ class NotificationSocketService {
       _channelSubscription = channel.stream.listen(
         (message) {
           _reconnectAttempts = 0;
+          if (kDebugMode) {
+            print('[NotificationWS] Received: $message');
+          }
           _handleMessage(message);
         },
-        onError: (_) {
+        onError: (error) {
+          if (kDebugMode) {
+            print('[NotificationWS] Error: $error');
+          }
           _isConnected = false;
           _scheduleReconnect();
         },
         onDone: () {
+          if (kDebugMode) {
+            print('[NotificationWS] Closed');
+          }
           _isConnected = false;
           _scheduleReconnect();
         },
         cancelOnError: true,
       );
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) {
+        print('[NotificationWS] Connect exception: $e');
+      }
       _isConnected = false;
       _scheduleReconnect();
     }
@@ -66,8 +82,9 @@ class NotificationSocketService {
       if (decoded is! Map) return;
 
       final map = Map<String, dynamic>.from(decoded);
-      final payload = map['data'] is Map
-          ? Map<String, dynamic>.from(map['data'] as Map)
+      final dynamic nested = map['data'] ?? map['notification'] ?? map['payload'];
+      final payload = nested is Map
+          ? Map<String, dynamic>.from(nested)
           : map;
 
       if (!payload.containsKey('title') && !payload.containsKey('id')) {
