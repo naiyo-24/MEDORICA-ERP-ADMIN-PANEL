@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax/iconsax.dart';
@@ -27,8 +28,9 @@ class _MRMonthlyTargetScreenState extends ConsumerState<MRMonthlyTargetScreen> {
   @override
   void initState() {
     super.initState();
-    Future.microtask(() {
-      ref.read(mrOnboardingNotifierProvider.notifier).loadMRList();
+    Future.microtask(() async {
+      await ref.read(mrOnboardingNotifierProvider.notifier).loadMRList();
+      await ref.read(mrMonthlyTargetNotifierProvider.notifier).loadAllTargets();
     });
   }
 
@@ -342,7 +344,7 @@ class _MRMonthlyTargetScreenState extends ConsumerState<MRMonthlyTargetScreen> {
                         ),
                         const SizedBox(height: AppSpacing.md),
                         Text(
-                          'Apply filters to view MR monthly target',
+                          'Select an MR, month, and year to view or set target',
                           style: theme.textTheme.titleMedium?.copyWith(
                             color: AppColors.quaternary,
                           ),
@@ -350,10 +352,117 @@ class _MRMonthlyTargetScreenState extends ConsumerState<MRMonthlyTargetScreen> {
                       ],
                     ),
                   ),
+                const SizedBox(height: AppSpacing.lg),
+                _AllMRTargetsOverview(
+                  targets: state.allTargets,
+                  isLoading: state.isLoadingAll,
+                  onSelectTarget: (target) {
+                    notifier.setSelectedMR(target.mrId);
+                    notifier.setSelectedMonth(target.month);
+                    notifier.setSelectedYear(target.year);
+                  },
+                ),
               ],
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _AllMRTargetsOverview extends StatelessWidget {
+  const _AllMRTargetsOverview({
+    required this.targets,
+    required this.isLoading,
+    required this.onSelectTarget,
+  });
+
+  final List<MRMonthlyTarget> targets;
+  final bool isLoading;
+  final ValueChanged<MRMonthlyTarget> onSelectTarget;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final number = NumberFormat.decimalPattern('en_IN');
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Iconsax.chart_2, color: AppColors.primary, size: 20),
+              const SizedBox(width: AppSpacing.sm),
+              Text(
+                'All MR Monthly Targets',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          if (isLoading)
+            const Center(
+              child: Padding(
+                padding: EdgeInsets.all(AppSpacing.lg),
+                child: CircularProgressIndicator(),
+              ),
+            )
+          else if (targets.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+              child: Text(
+                'No MR monthly targets recorded yet.',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: AppColors.quaternary,
+                ),
+              ),
+            )
+          else
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: DataTable(
+                columns: const [
+                  DataColumn(label: Text('MR')),
+                  DataColumn(label: Text('Month / Year')),
+                  DataColumn(label: Text('Target Amount')),
+                  DataColumn(label: Text('Target Achieved')),
+                  DataColumn(label: Text('Yet to Achieve')),
+                  DataColumn(label: Text('Action')),
+                ],
+                rows: targets
+                    .map(
+                      (t) => DataRow(
+                        cells: [
+                          DataCell(Text(t.mrName)),
+                          DataCell(Text('${t.month}/${t.year}')),
+                          DataCell(Text('₹${number.format(t.totalTarget.round())}')),
+                          DataCell(Text('₹${number.format(t.targetAchieved.round())}')),
+                          DataCell(Text('₹${number.format(t.remainingTarget.round())}')),
+                          DataCell(
+                            TextButton(
+                              onPressed: () => onSelectTarget(t),
+                              child: const Text('View / Edit'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                    .toList(growable: false),
+              ),
+            ),
+        ],
       ),
     );
   }

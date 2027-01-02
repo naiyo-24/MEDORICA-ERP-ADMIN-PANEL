@@ -12,8 +12,10 @@ class MRMonthlyTargetState {
     this.selectedMonth = 1,
     this.selectedYear = 2026,
     this.appliedTarget,
+    this.allTargets = const [],
     this.hasSearched = false,
     this.isApplying = false,
+    this.isLoadingAll = false,
     this.isSaving = false,
     this.error,
   });
@@ -22,8 +24,10 @@ class MRMonthlyTargetState {
   final int selectedMonth;
   final int selectedYear;
   final MRMonthlyTarget? appliedTarget;
+  final List<MRMonthlyTarget> allTargets;
   final bool hasSearched;
   final bool isApplying;
+  final bool isLoadingAll;
   final bool isSaving;
   final String? error;
 
@@ -33,8 +37,10 @@ class MRMonthlyTargetState {
     int? selectedYear,
     MRMonthlyTarget? appliedTarget,
     bool clearAppliedTarget = false,
+    List<MRMonthlyTarget>? allTargets,
     bool? hasSearched,
     bool? isApplying,
+    bool? isLoadingAll,
     bool? isSaving,
     String? error,
     bool clearError = false,
@@ -46,8 +52,10 @@ class MRMonthlyTargetState {
       appliedTarget: clearAppliedTarget
           ? null
           : appliedTarget ?? this.appliedTarget,
+      allTargets: allTargets ?? this.allTargets,
       hasSearched: hasSearched ?? this.hasSearched,
       isApplying: isApplying ?? this.isApplying,
+      isLoadingAll: isLoadingAll ?? this.isLoadingAll,
       isSaving: isSaving ?? this.isSaving,
       error: clearError ? null : error ?? this.error,
     );
@@ -77,6 +85,9 @@ class MRMonthlyTargetNotifier extends Notifier<MRMonthlyTargetState> {
       hasSearched: false,
       clearError: true,
     );
+    if (mrId.isNotEmpty) {
+      applyFilter();
+    }
   }
 
   void setSelectedMonth(int month) {
@@ -86,6 +97,9 @@ class MRMonthlyTargetNotifier extends Notifier<MRMonthlyTargetState> {
       hasSearched: false,
       clearError: true,
     );
+    if (state.canApply) {
+      applyFilter();
+    }
   }
 
   void setSelectedYear(int year) {
@@ -95,6 +109,22 @@ class MRMonthlyTargetNotifier extends Notifier<MRMonthlyTargetState> {
       hasSearched: false,
       clearError: true,
     );
+    if (state.canApply) {
+      applyFilter();
+    }
+  }
+
+  Future<void> loadAllTargets() async {
+    state = state.copyWith(isLoadingAll: true);
+    try {
+      final list = await _services.getAll();
+      final enriched = list
+          .map((t) => t.copyWith(mrName: _resolveMRName(t.mrId)))
+          .toList(growable: false);
+      state = state.copyWith(allTargets: enriched, isLoadingAll: false);
+    } catch (_) {
+      state = state.copyWith(isLoadingAll: false);
+    }
   }
 
   String _resolveMRName(String mrId) {
@@ -191,6 +221,7 @@ class MRMonthlyTargetNotifier extends Notifier<MRMonthlyTargetState> {
         isSaving: false,
         clearError: true,
       );
+      await loadAllTargets();
     } on MRMonthlyTargetException catch (e) {
       state = state.copyWith(isSaving: false, error: e.message);
       rethrow;
