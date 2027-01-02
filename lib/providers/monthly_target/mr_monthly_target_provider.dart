@@ -2,6 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../models/monthly_target/mr_monthly_target.dart';
 import '../../notifiers/monthly_target/mr_monthly_target_notifier.dart';
+import '../../services/monthly_target/mr_monthly_target_services.dart';
+
+final mrMonthlyTargetServicesProvider = Provider<MRMonthlyTargetServices>((
+  ref,
+) {
+  return MRMonthlyTargetServices();
+});
 
 final mrMonthlyTargetNotifierProvider =
     NotifierProvider<MRMonthlyTargetNotifier, MRMonthlyTargetState>(

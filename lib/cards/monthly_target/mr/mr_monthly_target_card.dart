@@ -1,3 +1,4 @@
+import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
@@ -5,9 +6,14 @@ import '../../../models/monthly_target/mr_monthly_target.dart';
 import '../../../theme/app_theme.dart';
 
 class MRMonthlyTargetCard extends StatelessWidget {
-  const MRMonthlyTargetCard({super.key, required this.target});
+  const MRMonthlyTargetCard({
+    super.key,
+    required this.target,
+    this.onEditTarget,
+  });
 
   final MRMonthlyTarget target;
+  final VoidCallback? onEditTarget;
 
   @override
   Widget build(BuildContext context) {
@@ -32,19 +38,36 @@ class MRMonthlyTargetCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            target.mrName,
-            style: theme.textTheme.titleLarge?.copyWith(
-              color: AppColors.primary,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            'Monthly Target Summary (${target.month}/${target.year})',
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: AppColors.quaternary,
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      target.mrName,
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      'Monthly Target Summary (${target.month}/${target.year})',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: AppColors.quaternary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (onEditTarget != null)
+                OutlinedButton.icon(
+                  onPressed: onEditTarget,
+                  icon: const Icon(Iconsax.edit, size: 16),
+                  label: const Text('Update Target'),
+                ),
+            ],
           ),
           const SizedBox(height: AppSpacing.lg),
           Wrap(
@@ -52,25 +75,26 @@ class MRMonthlyTargetCard extends StatelessWidget {
             runSpacing: AppSpacing.md,
             children: [
               _MetricTile(
-                label: 'Total Target',
-                value: number.format(target.totalTarget.round()),
+                label: 'Target Amount',
+                value: '₹${number.format(target.totalTarget.round())}',
                 valueColor: AppColors.primary,
               ),
               _MetricTile(
                 label: 'Target Achieved',
-                value: number.format(target.targetAchieved.round()),
+                value: '₹${number.format(target.targetAchieved.round())}',
                 valueColor: AppColors.success,
               ),
               _MetricTile(
-                label: 'Target Missed',
-                value: number.format(target.targetMissed.round()),
-                valueColor: AppColors.error,
-              ),
-              _MetricTile(
-                label: 'Target Yet Left to Achieve',
-                value: number.format(target.targetYetLeftToAchieve.round()),
+                label: 'Yet to Achieve',
+                value: '₹${number.format(target.remainingTarget.round())}',
                 valueColor: AppColors.quaternary,
               ),
+              if (target.isPastMonth)
+                _MetricTile(
+                  label: 'Target Missed',
+                  value: '₹${number.format(target.targetMissed.round())}',
+                  valueColor: AppColors.error,
+                ),
             ],
           ),
           const SizedBox(height: AppSpacing.lg),

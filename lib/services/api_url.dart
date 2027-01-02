@@ -88,6 +88,13 @@ class ApiUrl {
   static const String asmMonthlyTargetGetAll = '$asmMonthlyTargetBase/get-all';
   static String asmMonthlyTargetGetByAsm(String asmId) => '$asmMonthlyTargetBase/get-by-asm/$asmId';
   static String asmMonthlyTargetGetByAsmYearMonth(String asmId, int year, int month) => '$asmMonthlyTargetBase/get-by/$asmId/$year/$month';
+
+  // MR Monthly Target
+  static const String mrMonthlyTargetBase = '/monthly-target/mr';
+  static const String mrMonthlyTargetPostOrUpdate = '$mrMonthlyTargetBase/post-or-update';
+  static const String mrMonthlyTargetGetAll = '$mrMonthlyTargetBase/get-all';
+  static String mrMonthlyTargetGetByMr(String mrId) => '$mrMonthlyTargetBase/get-by-mr/$mrId';
+  static String mrMonthlyTargetGetByMrYearMonth(String mrId, int year, int month) => '$mrMonthlyTargetBase/get-by/$mrId/$year/$month';
             
   // MR Salary Slip
   static const String mrSalarySlipBase = '/salary-slip/mr';

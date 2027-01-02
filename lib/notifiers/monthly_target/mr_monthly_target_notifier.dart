@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../models/onboarding/mr.dart';
 import '../../models/monthly_target/mr_monthly_target.dart';
+import '../../models/onboarding/mr.dart';
+import '../../providers/monthly_target/mr_monthly_target_provider.dart';
 import '../../providers/onboarding/mr_onboarding_provider.dart';
+import '../../services/monthly_target/mr_monthly_target_services.dart';
 
 class MRMonthlyTargetState {
   const MRMonthlyTargetState({
@@ -10,14 +12,20 @@ class MRMonthlyTargetState {
     this.selectedMonth = 1,
     this.selectedYear = 2026,
     this.appliedTarget,
+    this.hasSearched = false,
     this.isApplying = false,
+    this.isSaving = false,
+    this.error,
   });
 
   final String selectedMRId;
   final int selectedMonth;
   final int selectedYear;
   final MRMonthlyTarget? appliedTarget;
+  final bool hasSearched;
   final bool isApplying;
+  final bool isSaving;
+  final String? error;
 
   MRMonthlyTargetState copyWith({
     String? selectedMRId,
@@ -25,7 +33,11 @@ class MRMonthlyTargetState {
     int? selectedYear,
     MRMonthlyTarget? appliedTarget,
     bool clearAppliedTarget = false,
+    bool? hasSearched,
     bool? isApplying,
+    bool? isSaving,
+    String? error,
+    bool clearError = false,
   }) {
     return MRMonthlyTargetState(
       selectedMRId: selectedMRId ?? this.selectedMRId,
@@ -34,7 +46,10 @@ class MRMonthlyTargetState {
       appliedTarget: clearAppliedTarget
           ? null
           : appliedTarget ?? this.appliedTarget,
+      hasSearched: hasSearched ?? this.hasSearched,
       isApplying: isApplying ?? this.isApplying,
+      isSaving: isSaving ?? this.isSaving,
+      error: clearError ? null : error ?? this.error,
     );
   }
 
@@ -42,8 +57,11 @@ class MRMonthlyTargetState {
 }
 
 class MRMonthlyTargetNotifier extends Notifier<MRMonthlyTargetState> {
+  late final MRMonthlyTargetServices _services;
+
   @override
   MRMonthlyTargetState build() {
+    _services = ref.read(mrMonthlyTargetServicesProvider);
     final now = DateTime.now();
     final defaultYear = now.year < 2026 ? 2026 : now.year;
     return MRMonthlyTargetState(
@@ -53,91 +71,135 @@ class MRMonthlyTargetNotifier extends Notifier<MRMonthlyTargetState> {
   }
 
   void setSelectedMR(String mrId) {
-    state = state.copyWith(selectedMRId: mrId);
+    state = state.copyWith(
+      selectedMRId: mrId,
+      clearAppliedTarget: true,
+      hasSearched: false,
+      clearError: true,
+    );
   }
 
   void setSelectedMonth(int month) {
-    state = state.copyWith(selectedMonth: month);
+    state = state.copyWith(
+      selectedMonth: month,
+      clearAppliedTarget: true,
+      hasSearched: false,
+      clearError: true,
+    );
   }
 
   void setSelectedYear(int year) {
-    state = state.copyWith(selectedYear: year);
+    state = state.copyWith(
+      selectedYear: year,
+      clearAppliedTarget: true,
+      hasSearched: false,
+      clearError: true,
+    );
+  }
+
+  String _resolveMRName(String mrId) {
+    final mrList = ref.read(mrListProvider);
+    for (final mr in mrList) {
+      if (mr.mrId == mrId) {
+        return mr.name;
+      }
+    }
+    return mrId;
+  }
+
+  MR? findSelectedMR() {
+    final mrList = ref.read(mrListProvider);
+    for (final mr in mrList) {
+      if (mr.mrId == state.selectedMRId) {
+        return mr;
+      }
+    }
+    return null;
   }
 
   Future<void> applyFilter() async {
     if (!state.canApply) {
-      state = state.copyWith(clearAppliedTarget: true);
+      state = state.copyWith(
+        clearAppliedTarget: true,
+        hasSearched: false,
+        clearError: true,
+      );
       return;
     }
 
-    state = state.copyWith(isApplying: true);
+    state = state.copyWith(isApplying: true, clearError: true);
 
-    // Simulate async fetch.
-    await Future.delayed(const Duration(milliseconds: 350));
+    try {
+      final target = await _services.getByMrYearMonth(
+        state.selectedMRId,
+        state.selectedYear,
+        state.selectedMonth,
+      );
 
-    final mrList = ref.read(mrListProvider);
-    MR? selectedMR;
-    for (final mr in mrList) {
-      if (mr.mrId == state.selectedMRId) {
-        selectedMR = mr;
-        break;
+      if (target == null) {
+        state = state.copyWith(
+          clearAppliedTarget: true,
+          hasSearched: true,
+          isApplying: false,
+        );
+        return;
       }
+
+      state = state.copyWith(
+        appliedTarget: target.copyWith(
+          mrName: _resolveMRName(target.mrId),
+        ),
+        hasSearched: true,
+        isApplying: false,
+      );
+    } on MRMonthlyTargetException catch (e) {
+      state = state.copyWith(
+        clearAppliedTarget: true,
+        hasSearched: true,
+        isApplying: false,
+        error: e.message,
+      );
+    } catch (_) {
+      state = state.copyWith(
+        clearAppliedTarget: true,
+        hasSearched: true,
+        isApplying: false,
+        error: 'Failed to load monthly target.',
+      );
     }
-
-    if (selectedMR == null) {
-      state = state.copyWith(isApplying: false, clearAppliedTarget: true);
-      return;
-    }
-
-    final target = _buildMonthlyTarget(
-      mr: selectedMR,
-      month: state.selectedMonth,
-      year: state.selectedYear,
-    );
-
-    state = state.copyWith(appliedTarget: target, isApplying: false);
   }
 
-  MRMonthlyTarget _buildMonthlyTarget({
-    required MR mr,
+  Future<void> setOrUpdateTarget({
+    required String mrId,
     required int month,
     required int year,
-  }) {
-    final totalTarget = mr.monthlyTarget ?? 0.0;
-    final ratio = _achievementRatio(id: mr.mrId, month: month, year: year);
+    double? openingTargetRupees,
+  }) async {
+    state = state.copyWith(isSaving: true, clearError: true);
 
-    return MRMonthlyTarget(
-      id: 'mr_target_${mr.mrId}_${year}_$month',
-      mrId: mr.mrId,
-      mrName: mr.name,
-      month: month,
-      year: year,
-      totalTarget: totalTarget,
-      targetAchieved: totalTarget * ratio,
-    );
-  }
+    try {
+      final saved = await _services.postOrUpdate(
+        mrId: mrId,
+        month: month,
+        year: year,
+        openingTargetRupees: openingTargetRupees,
+      );
 
-  double _achievementRatio({
-    required String id,
-    required int month,
-    required int year,
-  }) {
-    final now = DateTime.now();
-    final selected = DateTime(year, month);
-    final current = DateTime(now.year, now.month);
-
-    final seed =
-        id.codeUnits.fold<int>(0, (acc, v) => acc + v) +
-        (month * 31) +
-        (year * 17);
-    final normalized = (seed % 100) / 100;
-
-    if (selected.isBefore(current)) {
-      return 0.65 + (normalized * 0.30);
+      state = state.copyWith(
+        appliedTarget: saved.copyWith(mrName: _resolveMRName(saved.mrId)),
+        hasSearched: true,
+        isSaving: false,
+        clearError: true,
+      );
+    } on MRMonthlyTargetException catch (e) {
+      state = state.copyWith(isSaving: false, error: e.message);
+      rethrow;
+    } catch (_) {
+      state = state.copyWith(
+        isSaving: false,
+        error: 'Failed to save monthly target.',
+      );
+      rethrow;
     }
-    if (selected.year == current.year && selected.month == current.month) {
-      return 0.35 + (normalized * 0.50);
-    }
-    return 0.10 + (normalized * 0.25);
   }
 }
