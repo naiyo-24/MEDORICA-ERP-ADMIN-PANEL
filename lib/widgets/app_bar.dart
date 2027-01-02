@@ -1,7 +1,9 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:iconsax/iconsax.dart';
 
+import '../providers/notification_provider.dart';
 import '../routes/app_router.dart';
 import '../theme/app_theme.dart';
 
@@ -166,29 +168,37 @@ class MedoricaAppBar extends StatelessWidget implements PreferredSizeWidget {
           actions ??
           [
             if (showNotification)
-              IconButton(
-                tooltip: 'Notifications',
-                onPressed:
-                    onNotificationTap ??
-                    () => context.push('${AppRoutePaths.notifications}?from=bell'),
-                icon: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    const Icon(Iconsax.notification, size: 20),
-                    Positioned(
-                      top: -1,
-                      right: -1,
-                      child: Container(
-                        width: 8,
-                        height: 8,
-                        decoration: const BoxDecoration(
-                          color: AppColors.error,
-                          shape: BoxShape.circle,
+              Consumer(
+                builder: (context, ref, _) {
+                  final unreadCount = ref.watch(unreadNotificationCountProvider);
+                  return IconButton(
+                    tooltip: 'Notifications',
+                    onPressed:
+                        onNotificationTap ??
+                        () => context.push(
+                          '${AppRoutePaths.notifications}?from=bell',
                         ),
-                      ),
+                    icon: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        const Icon(Iconsax.notification, size: 20),
+                        if (unreadCount > 0)
+                          Positioned(
+                            top: -1,
+                            right: -1,
+                            child: Container(
+                              width: 8,
+                              height: 8,
+                              decoration: const BoxDecoration(
+                                color: AppColors.error,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
-                  ],
-                ),
+                  );
+                },
               ),
             Padding(
               padding: const EdgeInsets.only(right: 12),

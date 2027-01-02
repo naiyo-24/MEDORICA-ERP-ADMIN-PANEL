@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/notification.dart';
+import '../providers/auth_provider.dart';
 import '../providers/notification_provider.dart';
 import '../services/notification/notification_services.dart';
+import '../services/notification/notification_socket_service.dart';
 
 class NotificationState {
   const NotificationState({
@@ -38,11 +42,41 @@ class NotificationState {
 
 class NotificationNotifier extends Notifier<NotificationState> {
   late final NotificationServices _services;
+  late final NotificationSocketService _socketService;
+  StreamSubscription<AppNotification>? _socketSubscription;
 
   @override
   NotificationState build() {
     _services = ref.read(notificationServicesProvider);
+    _socketService = ref.read(notificationSocketServiceProvider);
+
+    _socketSubscription?.cancel();
+    _socketSubscription = _socketService.stream.listen(_onSocketNotification);
+
+    final isAuthenticated = ref.watch(
+      authNotifierProvider.select((s) => s.isAuthenticated),
+    );
+    if (isAuthenticated) {
+      _socketService.connect();
+    } else {
+      _socketService.disconnect();
+    }
+
+    ref.onDispose(() {
+      _socketSubscription?.cancel();
+      _socketSubscription = null;
+    });
+
     return const NotificationState();
+  }
+
+  void _onSocketNotification(AppNotification incoming) {
+    final exists = state.notifications.any((item) => item.id == incoming.id);
+    if (exists) return;
+
+    state = state.copyWith(
+      notifications: [incoming, ...state.notifications],
+    );
   }
 
   Future<void> loadNotifications() async {
@@ -85,9 +119,13 @@ class NotificationNotifier extends Notifier<NotificationState> {
         audience: audience,
       );
 
+      final withoutDuplicate = state.notifications
+          .where((item) => item.id != created.id)
+          .toList(growable: false);
+
       state = state.copyWith(
         isSaving: false,
-        notifications: [created, ...state.notifications],
+        notifications: [created, ...withoutDuplicate],
       );
     } catch (e) {
       state = state.copyWith(

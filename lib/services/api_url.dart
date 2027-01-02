@@ -210,6 +210,19 @@ class ApiUrl {
   static String notificationGetById(int notificationId) =>
       '$notificationBase/get-by/$notificationId';
 
+  static String get wsBaseUrl {
+    if (baseUrl.startsWith('https://')) {
+      return baseUrl.replaceFirst('https://', 'wss://');
+    }
+    if (baseUrl.startsWith('http://')) {
+      return baseUrl.replaceFirst('http://', 'ws://');
+    }
+    return baseUrl;
+  }
+
+  static String notificationWs({String audience = 'admin'}) =>
+      '$wsBaseUrl$notificationBase/ws?audience=$audience';
+
   // ASM Salary Slip
   static const String asmSalarySlipBase = '/salary-slip/asm';
   static const String asmSalarySlipGetAll = '$asmSalarySlipBase/get-all';
